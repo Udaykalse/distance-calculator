@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Pin-to-Pin Distance Calculator</title>
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="https://unpkg.com/leaflet/dist/leaflet.css"/>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1><i class="fas fa-ruler-combined"></i> Pin-to-Pin Distance Calculator</h1>
+      <p>Click on the map to place pins and calculate distances</p>
+    </header>
+
+    <div class="app-container">
+      <div class="input-section">
+        <div class="input-group">
+          <h3><i class="fas fa-map-pin" style="color: #e74c3c;"></i> Pin A</h3>
+          <div class="coordinates">
+            <input id="lat1" type="number" placeholder="Latitude" step="any" readonly>
+            <input id="lon1" type="number" placeholder="Longitude" step="any" readonly>
+          </div>
+          <div class="pin-info">
+            <span class="pin-color red"></span>
+            <span>First pin placed</span>
+          </div>
+        </div>
+
+        <div class="input-group">
+          <h3><i class="fas fa-map-pin" style="color: #3498db;"></i> Pin B</h3>
+          <div class="coordinates">
+            <input id="lat2" type="number" placeholder="Latitude" step="any" readonly>
+            <input id="lon2" type="number" placeholder="Longitude" step="any" readonly>
+          </div>
+          <div class="pin-info">
+            <span class="pin-color blue"></span>
+            <span>Second pin placed</span>
+          </div>
+        </div>
+
+        <div class="pin-controls">
+          <div class="pin-status">
+            <div id="pinStatus" class="status-message">
+              <i class="fas fa-mouse-pointer"></i>
+              Click on the map to place Pin A
+            </div>
+          </div>
+          
+          <div class="actions">
+            <button class="btn-primary" onclick="calculateDistance()" id="calculateBtn" disabled>
+              <i class="fas fa-calculator"></i> Calculate Distance
+            </button>
+            <button class="btn-secondary" onclick="clearPins()">
+              <i class="fas fa-trash"></i> Clear Pins
+            </button>
+            <button class="btn-secondary" onclick="swapPins()">
+              <i class="fas fa-exchange-alt"></i> Swap Pins
+            </button>
+          </div>
+        </div>
+
+        <!-- Share Section -->
+        <div class="share-section">
+          <h3><i class="fas fa-share-alt"></i> Share Path</h3>
+          <div class="share-controls">
+            <button class="btn-secondary" onclick="generateShareLink()" id="shareBtn" disabled>
+              <i class="fas fa-link"></i> Generate Share Link
+            </button>
+            <button class="btn-secondary" onclick="copyShareLink()" id="copyBtn" disabled>
+              <i class="fas fa-copy"></i> Copy Link
+            </button>
+            <button class="btn-secondary" onclick="shareToSocial()" id="socialBtn" disabled>
+              <i class="fas fa-share"></i> Share
+            </button>
+          </div>
+          <div class="share-link-container">
+            <input type="text" id="shareLink" placeholder="Share link will appear here..." readonly>
+            <div id="copyStatus" class="copy-status"></div>
+          </div>
+          <div class="share-options">
+            <label class="option-checkbox">
+              <input type="checkbox" id="includeMapView" checked>
+              <span class="checkmark"></span>
+              Include map view in link
+            </label>
+            <label class="option-checkbox">
+              <input type="checkbox" id="includeRoute" checked>
+              <span class="checkmark"></span>
+              Include route in link
+            </label>
+          </div>
+        </div>
+
+        <div class="mode-info">
+          <div class="info-card">
+            <h4><i class="fas fa-info-circle"></i> How to use:</h4>
+            <ol>
+              <li>Click anywhere on the map to place <strong>Pin A</strong> (red)</li>
+              <li>Click another location to place <strong>Pin B</strong> (blue)</li>
+              <li>Distance will be calculated automatically</li>
+              <li>Drag pins to adjust positions</li>
+              <li>Generate shareable link to save or share your path</li>
+            </ol>
+          </div>
+        </div>
+      </div>
+
+      <div class="results-section">
+        <div id="output" class="result-card">
+          <h3><i class="fas fa-info-circle"></i> Distance Information</h3>
+          <div class="distance-result">
+            <div class="distance-value">--</div>
+            <div class="distance-unit">kilometers</div>
+          </div>
+          <div class="additional-info">
+            <div class="info-item">
+              <span>Straight-line distance:</span>
+              <span id="straightDistance">-- km</span>
+            </div>
+            <div class="info-item">
+              <span>Driving distance:</span>
+              <span id="drivingDistance">-- km</span>
+            </div>
+            <div class="info-item">
+              <span>Estimated travel time:</span>
+              <span id="travelTime">--</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="map-container">
+          <div id="map"></div>
+          <div class="map-controls">
+            <button class="map-btn" onclick="zoomToPins()" title="Zoom to pins">
+              <i class="fas fa-search-location"></i>
+            </button>
+            <button class="map-btn" onclick="clearPins()" title="Clear pins">
+              <i class="fas fa-trash"></i>
+            </button>
+            <button class="map-btn" onclick="centerMap()" title="Center map">
+              <i class="fas fa-crosshairs"></i>
+            </button>
+            <button class="map-btn" onclick="generateShareLink()" title="Generate share link">
+              <i class="fas fa-link"></i>
+            </button>
+          </div>
+          <div class="map-legend">
+            <div class="legend-item">
+              <span class="pin-color red"></span>
+              <span>Pin A (First)</span>
+            </div>
+            <div class="legend-item">
+              <span class="pin-color blue"></span>
+              <span>Pin B (Second)</span>
+            </div>
+            <div class="legend-item">
+              <span class="line-sample"></span>
+              <span>Straight line</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <footer>
+      <p> Made with <i class="fas fa-heart"></i></p>
+    </footer>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="toast"></div>
+
+  <script src="https://unpkg.com/leaflet/dist/leaflet.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/leaflet-routing-machine@3.2.12/dist/leaflet-routing-machine.min.js"></script>
+  <script src="script.js"></script>
+</body>
+</html>
